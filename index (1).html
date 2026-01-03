@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pradhan Mantri Rozgar Protsahan Yojana — Application</title>
+  <meta name="description" content="Application assistance for Pradhan Mantri Rozgar Protsahan Yojana. Mandatory QR payment required.">
+  <style>
+    /* Mobile-first government-inspired styling (saffron & green accents) */
+    :root{
+      --bg:#fafafa;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --accent-saffron:#ff8a00;
+      --accent-green:#0b8043;
+      --gov-blue:#0b4f78;
+      --danger:#c0392b;
+      --radius:12px;
+      --max-width:760px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#fff 0%, #f3f6f9 100%);color:#111;}
+    .container{max-width:var(--max-width);margin:18px auto;padding:18px;}
+    header{display:flex;align-items:center;gap:12px;padding:12px 0}
+    .logo{display:flex;align-items:center;gap:10px}
+    .seal{width:56px;height:56px;border-radius:8px;background:var(--gov-blue);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:20px;box-shadow:0 4px 10px rgba(11,79,120,0.12)}
+    h1{font-size:18px;margin:0}
+    p.lead{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+    /* Card */
+    .card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:0 6px 18px rgba(16,24,40,0.06);margin-top:12px}
+    label{display:block;font-size:13px;margin-bottom:6px;color:#222;font-weight:600}
+    input[type="text"], input[type="tel"], select {
+      width:100%;padding:12px;border-radius:10px;border:1px solid #e6e9ee;font-size:14px;box-sizing:border-box;
+    }
+    .row{display:grid;grid-template-columns:1fr;gap:12px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .btn{display:inline-block;padding:12px 16px;border-radius:10px;font-weight:700;border:0;cursor:pointer}
+    .btn-primary{background:var(--accent-green);color:#fff}
+    .btn-saffron{background:var(--accent-saffron);color:#fff}
+    .btn-ghost{background:transparent;border:1px solid #ddd}
+    .muted{color:var(--muted);font-size:13px}
+    .stepper{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+    .step{padding:6px 10px;border-radius:999px;background:#f3f6f9;font-weight:700;font-size:12px;color:#2b2b2b}
+    .step.active{background:linear-gradient(90deg,var(--accent-saffron),var(--accent-green));color:#fff}
+
+    /* Payment page */
+    .qr-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px}
+    .qr-image{width:270px;height:270px;max-width:88%;background:#fff;padding:12px;border-radius:8px;box-shadow:0 6px 18px rgba(16,24,40,0.06);display:flex;align-items:center;justify-content:center}
+    .qr-image img{max-width:100%;height:auto;display:block;border-radius:6px}
+    .payment-instructions{font-size:15px;text-align:center;color:#111;font-weight:700}
+
+    /* Confirmation states */
+    .status{padding:14px;border-radius:10px;margin-top:12px;display:flex;align-items:center;gap:12px}
+    .status.success{background:#ecfdf3;border:1px solid #c6f6d9;color:var(--accent-green)}
+    .status.fail{background:#fff5f5;border:1px solid #ffd6d6;color:var(--danger)}
+
+    footer{margin-top:18px;font-size:13px;color:var(--muted)}
+    .disclaimer{margin-top:12px;padding:12px;border-radius:10px;background:#fff;border:1px solid #f1f3f5;font-size:13px;color:#333}
+
+    /* responsive */
+    @media(min-width:720px){
+      .row.two{grid-template-columns:1fr 1fr}
+      header h1{font-size:20px}
+      .qr-image{width:360px;height:360px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="pageTitle">
+    <header>
+      <div class="logo">
+        <div class="seal" aria-hidden="true">PMRP</div>
+      </div>
+      <div>
+        <h1 id="pageTitle">Pradhan Mantri Rozgar Protsahan Yojana</h1>
+        <p class="lead">Application assistance platform — mandatory QR payment required to submit application.</p>
+      </div>
+    </header>
+
+    <!-- STEP UI -->
+    <div id="app">
+      <!-- Stepper -->
+      <div class="stepper" aria-hidden="false">
+        <div id="s1" class="step active">Step 1 — Application</div>
+        <div id="s2" class="step">Step 2 — Payment</div>
+        <div id="s3" class="step">Step 3 — Confirmation</div>
+      </div>
+
+      <!-- STEP 1: APPLICATION FORM -->
+      <section id="step1" class="card" aria-labelledby="step1Title">
+        <h2 id="step1Title" style="font-size:16px;margin:0 0 8px">Application Form</h2>
+        <p class="muted">Please fill all fields. Qualification is fixed to <strong>12th Pass</strong>.</p>
+
+        <form id="applicationForm" novalidate>
+          <div class="row">
+            <div>
+              <label for="fullName">Full Name</label>
+              <input id="fullName" name="fullName" type="text" required aria-required="true" placeholder="e.g. Raj Kumar">
+            </div>
+
+            <div>
+              <label for="mobile">Mobile Number</label>
+              <input id="mobile" name="mobile" type="tel" required aria-required="true" placeholder="+91 98765 43210" pattern="^\+?91?\s?\d{10}$" maxlength="15">
+              <div id="mobileHelp" class="muted" style="margin-top:6px">Enter active mobile number (India). Example: +91 9876543210</div>
+            </div>
+
+            <div>
+              <label for="qualification">Qualification</label>
+              <select id="qualification" name="qualification" required aria-required="true">
+                <option value="12th Pass">12th Pass</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="state">State / Union Territory</label>
+              <select id="state" name="state" required aria-required="true">
+                <option value="">Select state</option>
+                <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+                <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option><option>Gujarat</option>
+                <option>Haryana</option><option>Himachal Pradesh</option><option>Jharkhand</option>
+                <option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option>
+                <option>Manipur</option><option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+                <option>Odisha</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option>
+                <option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option>
+                <option>Uttarakhand</option><option>West Bengal</option><option>Delhi</option><option>Puducherry</option>
+                <option>Other / Not listed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="nextStepBtn">Next Step</button>
+            <div style="margin-left:auto;align-self:center" class="muted">Secure & private • Government-inspired UI</div>
+          </div>
+
+          <div id="formError" style="display:none;margin-top:10px;color:var(--danger);font-weight:700"></div>
+        </form>
+
+        <div class="disclaimer" aria-live="polite">
+          <strong>Data privacy & storage:</strong> We take reasonable measures to secure your personal data. By submitting, you consent to temporary storage of your data for processing the application. <br><br>
+          <strong>Disclaimer:</strong> “This website is an application assistance platform and not an official government website.”
+        </div>
+      </section>
+
+      <!-- STEP 2: PAYMENT (MANDATORY) -->
+      <section id="step2" class="card" style="display:none" aria-labelledby="step2Title">
+        <h2 id="step2Title" style="font-size:16px;margin:0 0 8px">Payment</h2>
+        <p class="muted">Payment is mandatory. Only scan the displayed QR code to make online payment. No alternate payment options are presented.</p>
+
+        <div class="qr-wrap" role="region" aria-label="Payment QR Code">
+          <div class="qr-image" aria-hidden="false">
+            <!-- IMPORTANT: Use the exact user-provided QR image. Put qr.png next to this file -->
+            <img id="qrImage" src="qr.png" alt="Payment QR code — scan to pay" />
+          </div>
+
+          <div class="payment-instructions">Scan this QR code and complete the payment to proceed.</div>
+
+          <div class="muted" style="font-size:13px;text-align:center;max-width:560px">
+            After scanning, your UPI app will ask for confirmation — complete the payment. Once done, return here and press <strong>"I have completed payment"</strong>. The page will then verify payment status.
+          </div>
+
+          <!-- Buttons: no skip -->
+          <div class="actions" style="justify-content:center;margin-top:12px">
+            <button id="paidBtn" class="btn btn-saffron" aria-describedby="payHelp">I have completed payment</button>
+          </div>
+
+          <div id="payHelp" class="muted" style="margin-top:8px">Only online QR payment allowed. No other payment methods are available here.</div>
+
+          <!-- Demo verification UI + result area -->
+          <div id="verificationArea" style="width:100%;max-width:640px;margin-top:12px"></div>
+
+          <div style="margin-top:12px;font-size:12px;color:var(--muted);text-align:center">
+            <strong>Security note:</strong> This page displays your provided QR image only. Do not accept payment requests that differ from the QR details shown.
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3: PAYMENT CONFIRMATION -->
+      <section id="step3" class="card" style="display:none" aria-labelledby="step3Title">
+        <h2 id="step3Title" style="font-size:16px;margin:0 0 8px">Payment Confirmation</h2>
+
+        <div id="confirmationContent" aria-live="polite">
+          <!-- content inserted by JS -->
+        </div>
+
+        <div class="disclaimer" style="margin-top:12px">
+          <strong>Data privacy & handling:</strong> Your personal information will be handled securely and only used to process this application. For production use, integrate secure backend storage and proper access controls.
+          <br><br>
+          <strong>Disclaimer:</strong> “This website is an application assistance platform and not an official government website.”
+        </div>
+      </section>
+
+    </div> <!-- app end -->
+
+    <footer role="contentinfo">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
+        <div class="muted">Contact: support@pmy-help.example (demo)</div>
+        <div style="margin-left:auto" class="muted">© Pradhan Mantri Rozgar Protsahan Yojana — assistance portal</div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    /* Client-side flow handling (mobile-first).
+       NOTES:
+       - The page shows the user-supplied QR at step 2. Do NOT generate/replace the QR.
+       - For real deployments, integrate a backend to automatically verify QR payment via bank/UPI provider or payment gateway.
+       - Example integration is commented where appropriate.
+    */
+
+    const form = document.getElementById('applicationForm');
+    const nextBtn = document.getElementById('nextStepBtn');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const step3 = document.getElementById('step3');
+    const s1 = document.getElementById('s1'), s2 = document.getElementById('s2'), s3 = document.getElementById('s3');
+    const formError = document.getElementById('formError');
+    const paidBtn = document.getElementById('paidBtn');
+    const verificationArea = document.getElementById('verificationArea');
+    const confirmationContent = document.getElementById('confirmationContent');
+
+    function setActiveStep(n){
+      s1.classList.remove('active'); s2.classList.remove('active'); s3.classList.remove('active');
+      step1.style.display = 'none'; step2.style.display = 'none'; step3.style.display = 'none';
+      if(n===1){ s1.classList.add('active'); step1.style.display='block' }
+      if(n===2){ s2.classList.add('active'); step2.style.display='block' }
+      if(n===3){ s3.classList.add('active'); step3.style.display='block' }
+    }
+
+    // validate Indian mobile pattern roughly
+    function validMobile(val){
+      if(!val) return false;
+      // accept 10 digit or +91 10 digit or 91XXXXXXXXXX
+      const digits = val.replace(/\D/g,'');
+      return digits.length===10 || (digits.length===12 && digits.startsWith('91'));
+    }
+
+    form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      formError.style.display='none';
+      const fullName = document.getElementById('fullName').value.trim();
+      const mobile = document.getElementById('mobile').value.trim();
+      const qualification = document.getElementById('qualification').value;
+      const state = document.getElementById('state').value;
+
+      if(!fullName || !mobile || !qualification || !state){
+        formError.textContent = 'Please fill all required fields.';
+        formError.style.display = 'block';
+        return;
+      }
+      if(!validMobile(mobile)){
+        formError.textContent = 'Please enter a valid Indian mobile number (10 digits, with or without +91).';
+        formError.style.display = 'block';
+        return;
+      }
+
+      // Save data into localStorage (demo). In production send to secure backend.
+      const payload = { fullName, mobile, qualification, state, timestamp: new Date().toISOString() };
+      localStorage.setItem('pmrp_application', JSON.stringify(payload));
+
+      // proceed to Payment step
+      setActiveStep(2);
+      // clear any previous verification UI
+      verificationArea.innerHTML = '';
+    });
+
+    paidBtn.addEventListener('click', ()=>{
+      // Show verification options. In real scenario this would call your backend that verifies payment with UPI provider or merchant dashboard.
+      verificationArea.innerHTML = `
+        <div style="background:#fff;padding:12px;border-radius:8px;border:1px solid #eef2f6;text-align:center">
+          <div style="font-weight:700;margin-bottom:8px">Verify Payment</div>
+          <div style="font-size:13px;color:#555;margin-bottom:10px">To complete the flow we must verify the payment. For production, connect this step to an automatic server-side verification service.</div>
+          <div style="display:flex;gap:8px;justify-content:center">
+            <button id="simulateSuccess" class="btn btn-primary">Simulate Payment Successful</button>
+            <button id="simulateFail" class="btn btn-ghost">Simulate Payment Not Done</button>
+          </div>
+          <div style="margin-top:10px;font-size:12px;color:var(--muted)">This is a demo verification. Replace with your backend verification call for real-world use.</div>
+        </div>
+      `;
+
+      // attach handlers
+      document.getElementById('simulateSuccess').addEventListener('click', ()=> finalizePayment(true));
+      document.getElementById('simulateFail').addEventListener('click', ()=> finalizePayment(false));
+    });
+
+    function finalizePayment(success){
+      // move to confirmation step and show appropriate state
+      setActiveStep(3);
+      if(success){
+        // Save final status
+        const app = JSON.parse(localStorage.getItem('pmrp_application') || '{}');
+        app.paymentStatus = 'successful';
+        app.paymentTimestamp = new Date().toISOString();
+        localStorage.setItem('pmrp_application', JSON.stringify(app));
+
+        confirmationContent.innerHTML = `
+          <div class="status success" role="status" aria-live="polite">
+            <div style="font-size:20px">✅</div>
+            <div>
+              <div style="font-weight:800">Payment Successful</div>
+              <div class="muted" style="font-size:13px">Thank you. Your application has been submitted successfully.</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;padding:12px;border-radius:10px;background:#fff;border:1px solid #eef2f6">
+            <div style="font-weight:700;margin-bottom:6px">Application Reference</div>
+            <div style="font-size:13px;color:#333">
+              Reference ID: <strong id="refId"></strong><br>
+              Registered mobile: <span id="regMobile"></span>
+            </div>
+          </div>
+        `;
+
+        // Use a simple reference ID (demo). Replace with backend-generated ID in production.
+        const ref = 'PMR-' + Math.random().toString(36).substr(2,8).toUpperCase();
+        document.getElementById('refId').textContent = ref;
+        const reg = JSON.parse(localStorage.getItem('pmrp_application') || '{}');
+        document.getElementById('regMobile').textContent = reg.mobile || '—';
+
+      } else {
+        // Payment not done — do not allow submission
+        confirmationContent.innerHTML = `
+          <div class="status fail" role="alert" aria-live="polite">
+            <div style="font-size:20px">❌</div>
+            <div>
+              <div style="font-weight:800">Payment Not Detected</div>
+              <div class="muted" style="font-size:13px">We could not confirm payment. Your application is not submitted. Please scan the QR and complete the payment to proceed.</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;display:flex;gap:8px">
+            <button id="goBackToPay" class="btn btn-saffron">Return to Payment</button>
+          </div>
+        `;
+
+        document.getElementById('goBackToPay').addEventListener('click', ()=>{
+          setActiveStep(2);
+        });
+      }
+
+    }
+
+    // initialize
+    setActiveStep(1);
+
+    /* --------------------------
+       Example: How to integrate real payment verification (server-side)
+       --------------------------
+       1) On the server, after form submission create an order/record and show QR code that maps to that order.
+       2) After the user pays via QR, your server should verify payment using a payment provider or bank reconciliation (UPI) API, then respond to your frontend.
+       3) Frontend should poll or request verification:
+          fetch('/api/verify-payment', {
+            method: 'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ mobile: reg.mobile, orderId: '...' })
+          }).then(r=>r.json()).then(data=>{
+            if(data.status === 'PAID'){ finalizePayment(true); } else { finalizePayment(false); }
+          })
+       Replace the demo simulate buttons above with the real verification flow.
+    */
+
+  </script>
+</body>
+</html>
